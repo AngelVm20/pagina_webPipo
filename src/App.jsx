@@ -9,10 +9,16 @@ import imgSmart300 from "./assets/nuevos/smartfastnuevo.jpeg";
 import imgPower4002 from "./assets/nuevos/powerfastnuevo.jpeg";
 import imgPlay500 from "./assets/nuevos/playfastnuevo.jpeg";
 
+
+import img2026naviecofast from "./assets/nuevo2026navidad/ecofast.jpeg";
+import img2026navismartfast from "./assets/nuevo2026navidad/smartfast.jpeg";
+import img2026navipowerfast from "./assets/nuevo2026navidad/powerfast.jpeg";
+import img2026naviplayfast from "./assets/nuevo2026navidad/playfast.jpeg";
+
 /* promociones */
 import sonrisas from "./assets/nuevos/sonrisasfast.jpeg";
 import scooter from "./assets/nuevos/labfast.jpeg";
-import zapping from "./assets/nuevos/beneficios2fast.jpeg"
+import zapping from "./assets/nuevo2026navidad/completos_plan.jpeg";
 
 import adquirir from "./assets/webp/adquiereya.webp";
 
@@ -48,10 +54,10 @@ const SECTORES = [
 ];
 
 const PLANES = [
-  { id: "eco200", titulo: "ECO FAST 200", img: imgEco200, specs: ["Profilaxis Dental", "Plan Básico", "200MB Reales", "Instalacion Gratis", "$20 Incluido Impuestos"] },
-  { id: "smart300", titulo: "SMART FAST 300", img: imgSmart300, specs: ["Profilaxis Dental", "1 Punto de red", "2 Meses de Streaming Gratis", "300MB Reales", "Instalacion Gratis", "$23.20 Incluido Impuestos"] },
-  { id: "power400", titulo: "POWER FAST 400", img: imgPower4002, specs: ["Profilaxis Dental", "3 Meses con 25% Descuento", "1 Punto de red", "Streaming Ilimitado - Zapping", "Wifi 6", "400MB Reales", "Instalacion Gratis", "$25.75 Incluido Impuestos"] },
-  { id: "play500", titulo: "PLAY FAST 500", img: imgPlay500, specs: ["Profilaxis Dental", "6 Meses con 25% Descuento", "1 Punto de red", "Streaming Ilimitado para 3 dispositivos - Zapping", "1 Router adicional", "Wifi 6", "500MB Reales", "Instalacion Gratis", "$30.90 Incluido Impuestos"] },
+  { id: "eco200", titulo: "ECO FAST 200", img: img2026naviecofast, specs: ["Profilaxis Dental", "Plan Básico", "200MB Reales", "Instalacion Gratis", "$20 Incluido Impuestos"] },
+  { id: "smart300", titulo: "SMART FAST 300", img: img2026navismartfast, specs: ["Profilaxis Dental", "1 Punto de red", "2 Meses de Streaming Gratis", "300MB Reales", "Instalacion Gratis", "$23.20 Incluido Impuestos"] },
+  { id: "power400", titulo: "POWER FAST 400", img: img2026navipowerfast, specs: ["Profilaxis Dental", "3 Meses con 25% Descuento", "1 Punto de red", "Streaming Ilimitado - Zapping", "Wifi 6", "400MB Reales", "Instalacion Gratis", "$25.75 Incluido Impuestos"] },
+  { id: "play500", titulo: "PLAY FAST 500", img: img2026naviplayfast, specs: ["Profilaxis Dental", "6 Meses con 25% Descuento", "1 Punto de red", "Streaming Ilimitado para 3 dispositivos - Zapping", "1 Router adicional", "Wifi 6", "500MB Reales", "Instalacion Gratis", "$30.90 Incluido Impuestos"] },
 ];
 
 /** ====== UTILS ====== */
@@ -75,7 +81,7 @@ const PICHINCHA_APP_ANDROID = "https://play.google.com/store/apps/details?id=com
 /** ====== COMPONENTE: PAGA AQUÍ ====== */
 function PaySection() {
   return (
-    <section className="section" id="paga-aqui">
+    <section className="section section--panel" id="paga-aqui">
       <h2>PAGA AQUÍ</h2>
       <p className="muted">
         Te llevamos a la Banca Web o a la app móvil de Banco Pichincha para que realices tu pago de forma segura.
@@ -100,7 +106,7 @@ function PaySection() {
 
 function PayGuideVideo() {
   return (
-    <section className="section" id="guia-de-pago">
+    <section className="section section--panel" id="guia-de-pago">
       <h2>GUÍA RÁPIDA: ¿CÓMO PAGAR?</h2>
 
       <div className="video-wrap">
@@ -127,6 +133,24 @@ function PayGuideVideo() {
     </section>
   );
 }
+/** Luces decorativas: también se renderizan dentro del splash. */
+function NavidadLights({ splash = false }) {
+  return (
+    <div
+      className={`xmas-lights${splash ? " xmas-lights--splash" : ""}`}
+      aria-hidden="true"
+    >
+      {Array.from({ length: 18 }, (_, i) => (
+        <span
+          key={i}
+          className="xmas-bulb"
+          style={{ "--bulb-index": i }}
+        />
+      ))}
+    </div>
+  );
+}
+
 /*SPLASH DE PANTALLA INICIAL*/
 function Splash() {
   const [gone, setGone] = useState(false);
@@ -137,9 +161,15 @@ function Splash() {
   if (gone) return null;
 
   return (
-    <div className="splash splash--anim" aria-hidden="true" onAnimationEnd={() => setGone(true)}>
-      {/* ↑ sólo añadimos prioridad de carga; NO tocamos clases ni estilos */}
-      <img src={familiafast} alt="" className="splash__img" loading="eager" decoding="async" fetchpriority="high" />
+    <div
+      className="splash splash--anim"
+      aria-hidden="true"
+      onAnimationEnd={(event) => {
+        if (event.target === event.currentTarget) setGone(true);
+      }}
+    >
+      <NavidadLights splash />
+      <img src={familiafast} alt="" className="splash__img" loading="eager" decoding="async" fetchPriority="high" />
     </div>
   );
 }
@@ -181,13 +211,21 @@ function PlanCard({ plan, onAcquire }) {
     <div
       className={`card ${flipped ? "card--flipped" : ""}`}
       onClick={() => setFlipped((v) => !v)}
+      onKeyDown={(event) => {
+        if (event.target !== event.currentTarget) return;
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          setFlipped((v) => !v);
+        }
+      }}
       role="button"
+      aria-label={`Ver ${flipped ? "imagen" : "detalles"} del plan ${plan.titulo}`}
+      aria-pressed={flipped}
       tabIndex={0}
     >
       <div className="card__inner">
         {/* Frente */}
-        <div className="card__face card__front card__front--image">
-          {/* ↓ solo lazy/decoding; no cambiamos clases ni estructura */}
+        <div className="card__face card__front card__front--image" aria-hidden={flipped}>
           <img
             src={plan.img}
             alt={plan.titulo}
@@ -198,7 +236,7 @@ function PlanCard({ plan, onAcquire }) {
         </div>
 
         {/* Reverso */}
-        <div className="card__face card__back">
+        <div className="card__face card__back" aria-hidden={!flipped}>
           <div className="card__back-content">
             <h4>{plan.titulo}</h4>
             <ul className="specs">
@@ -209,6 +247,7 @@ function PlanCard({ plan, onAcquire }) {
 
             <button
               className="btn btn--primary"
+              tabIndex={flipped ? 0 : -1}
               onClick={(e) => {
                 e.stopPropagation(); // no vuelva a girar al click
                 onAcquire(plan);
@@ -256,7 +295,7 @@ function MapsSection() {
   const iframeSrc = useMemo(() => mapsEmbed(MAP_LAT, MAP_LNG, MAP_PLACE), []);
   const goLink = useMemo(() => mapsDirLink(MAP_LAT, MAP_LNG), []);
   return (
-    <section className="section">
+    <section className="section section--panel">
       <h2>VISÍTANOS EN NUESTRO LOCAL</h2>
       <div className="maps">
         <iframe
@@ -277,7 +316,7 @@ function MapsSection() {
 
 function PrivacyDocumentsSection() {
   return (
-    <section className="section privacy-section" id="privacidad">
+    <section className="section section--panel privacy-section" id="privacidad">
       <h2>PRIVACIDAD Y PROTECCIÓN DE DATOS</h2>
       <p className="muted privacy-intro">
         Consulta el Aviso de Privacidad de FASTNET y descarga el formulario para ejercer tus derechos de protección de datos personales.
@@ -347,13 +386,23 @@ function Footer() {
 
 export default function App() {
   const [modalPlan, setModalPlan] = useState(null);
+
+  useEffect(() => {
+    const alreadyNavidad = document.body.classList.contains("navidad");
+    document.body.classList.add("navidad");
+    return () => {
+      if (!alreadyNavidad) document.body.classList.remove("navidad");
+    };
+  }, []);
+
   return (
     <>
       <Splash />
       <Header />
+      <NavidadLights />
 
       <main className="container">
-        <section className="section" id="planes">
+        <section className="section section--planes" id="planes">
           <h2>NUESTROS PLANES</h2>
           <br></br>
           <div className="grid">
@@ -363,18 +412,18 @@ export default function App() {
           </div>
         </section>
         <br></br>
-        <section className="section">
+        <section className="section section--panel">
           <h2>PROMOCIONES</h2>
           <div className="promos">
             <img src={sonrisas} alt="Promoción sonrisas" loading="lazy" decoding="async" />
             <img src={scooter} alt="Promoción scooter" loading="lazy" decoding="async" />
-            <img src={zapping} alt="Zapping" loading="lazy" decoding="async" />
+            <img src={zapping} alt="Zapping" className="promo--igual" loading="lazy" decoding="async" />
           </div>
           <br></br>
           <a className="btn btn--primary btn--center" href="#planes">Adquirir ya !</a>
         </section>
 
-        <section className="section">
+        <section className="section section--panel">
           <h2>BENEFICIOS</h2>
           <div className="promos">
             <img src={tri} alt="zapping" loading="lazy" decoding="async" />
